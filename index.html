@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="护肤打卡">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23F4C0D1'/%3E%3Ctext x='90' y='115' font-size='90' text-anchor='middle' font-family='-apple-system,sans-serif'%3E✨%3C/text%3E%3C/svg%3E">
+<title>12周护肤打卡</title>
+<style>
+:root {
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F7F5F1;
+  --bg-tertiary: #EDEAE4;
+  --bg-info: #E6F1FB;
+  --bg-warning: #FAEEDA;
+  --text-primary: #2C2C2A;
+  --text-secondary: #5F5E5A;
+  --text-tertiary: #888780;
+  --text-info: #185FA5;
+  --text-warning: #854F0B;
+  --text-danger: #A32D2D;
+  --border: rgba(0,0,0,0.10);
+  --border-strong: rgba(0,0,0,0.20);
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --accent: #D4537E;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: #1C1C1E;
+    --bg-secondary: #2C2C2E;
+    --bg-tertiary: #3A3A3C;
+    --bg-info: #0C447C;
+    --bg-warning: #633806;
+    --text-primary: #F2F2F7;
+    --text-secondary: #AEAEB2;
+    --text-tertiary: #8E8E93;
+    --text-info: #85B7EB;
+    --text-warning: #FAC775;
+    --text-danger: #F09595;
+    --border: rgba(255,255,255,0.12);
+    --border-strong: rgba(255,255,255,0.24);
+    --accent: #ED93B1;
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: max(env(safe-area-inset-top), 16px) 16px max(env(safe-area-inset-bottom), 16px);
+}
+
+.card {
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  border: 0.5px solid var(--border);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.title-lg {
+  font-size: 19px;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+
+.title-sm {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.stat-box {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+}
+
+.stat-num {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 2px 0 0;
+}
+
+.stat-unit {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.progress-bar {
+  background: var(--bg-tertiary);
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.banner {
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.banner-info {
+  background: var(--bg-info);
+  color: var(--text-info);
+}
+
+.banner-warning {
+  background: var(--bg-warning);
+  color: var(--text-warning);
+}
+
+.routine-text {
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 0.5px solid var(--border);
+  cursor: pointer;
+}
+
+.checklist-item:last-child {
+  border-bottom: none;
+}
+
+.checklist-item input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  margin-right: 12px;
+  cursor: pointer;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.checklist-item span {
+  font-size: 15px;
+  flex: 1;
+}
+
+.checklist-item.checked span {
+  color: var(--text-tertiary);
+  text-decoration: line-through;
+}
+
+.section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--border);
+}
+
+.sleep-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sleep-btn {
+  padding: 8px 12px;
+  font-size: 13px;
+  background: var(--bg-secondary);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.sleep-btn.active {
+  background: var(--bg-info);
+  color: var(--text-info);
+  border-color: var(--text-info);
+  font-weight: 600;
+}
+
+textarea {
+  width: 100%;
+  min-height: 64px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  font-size: 14px;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  resize: vertical;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.btn-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.btn {
+  padding: 12px;
+  font-size: 14px;
+  background: var(--bg-primary);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 500;
+}
+
+.btn:active {
+  transform: scale(0.98);
+  background: var(--bg-secondary);
+}
+
+.btn-danger {
+  color: var(--text-danger);
+  border-color: var(--text-danger);
+}
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 100;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.modal-overlay.show {
+  display: flex;
+}
+
+.modal {
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  width: 100%;
+  max-width: 480px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 18px;
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  position: sticky;
+  top: -18px;
+  background: var(--bg-primary);
+  padding: 18px 0 12px;
+  margin: -18px 0 14px;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.modal-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.history-item {
+  padding: 12px 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.history-date {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.history-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 4px 0 0;
+}
+
+.history-note {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 6px 0 0;
+  font-style: italic;
+}
+
+.icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+  margin-right: 5px;
+}
+
+.install-hint {
+  background: var(--bg-warning);
+  color: var(--text-warning);
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  margin-bottom: 12px;
+  display: none;
+}
+
+.shopping-list {
+  background: var(--bg-warning);
+  color: var(--text-warning);
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.shopping-list strong {
+  font-weight: 600;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.shopping-list ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.shopping-list li {
+  margin: 2px 0;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="install-hint" class="install-hint">
+    💡 提示：点 Safari 底部分享按钮 → "添加到主屏幕"，从桌面打开像 App 一样使用
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <p class="label">护肤计划</p>
+        <p id="phase-title" class="title-lg">阶段一·建立基础</p>
+      </div>
+      <div style="text-align: right;">
+        <p class="label" id="day-label">第 1 天</p>
+        <p class="label" id="week-label" style="margin-top: 4px;">Week 1</p>
+      </div>
+    </div>
+
+    <div style="background: var(--bg-secondary); border-radius: var(--radius-md); padding: 12px;">
+      <p class="label">总进度</p>
+      <div class="progress-bar">
+        <div id="progress-bar" class="progress-fill" style="width: 1%;"></div>
+      </div>
+      <p class="label" id="progress-text">1 / 84 天</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <p class="label">连续打卡</p>
+        <p class="stat-num"><span id="streak">0</span><span class="stat-unit"> 天</span></p>
+      </div>
+      <div class="stat-box">
+        <p class="label">完成率</p>
+        <p class="stat-num"><span id="rate">0</span><span class="stat-unit">%</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="shopping-banner" class="shopping-list" style="display: none;"></div>
+  <div id="reminder" class="banner banner-info" style="display: none;"></div>
+
+  <div class="card">
+    <p class="title-sm">☀️ 今日早晨</p>
+    <p id="morning-routine" class="routine-text"></p>
+  </div>
+
+  <div class="card">
+    <p class="title-sm">🌙 今晚护肤</p>
+    <p id="evening-routine" class="routine-text"></p>
+  </div>
+
+  <div class="card">
+    <p class="title-sm">今日打卡</p>
+    <div id="checklist"></div>
+
+    <div class="section">
+      <p class="label" style="margin-bottom: 8px;">昨晚几点睡？<span id="sleep-goal" style="color: var(--text-tertiary); margin-left: 6px;"></span></p>
+      <div class="sleep-buttons" id="sleep-buttons"></div>
+    </div>
+
+    <textarea id="notes" placeholder="今日观察（皮肤反应、爆痘情况、产品感受等）"></textarea>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" id="btn-history">📅 历史记录</button>
+    <button class="btn" id="btn-plan">📖 完整方案</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn" id="btn-shopping">🛒 备货清单</button>
+    <button class="btn" id="btn-settings">⚙️ 设置</button>
+  </div>
+</div>
+
+<div id="modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <p id="modal-title" class="modal-title"></p>
+      <button class="btn" id="modal-close" style="padding: 6px 12px; font-size: 13px;">关闭</button>
+    </div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'skincare_tracker_v1';
+  var START_KEY = 'skincare_start_date';
+
+  // 备货提醒规则：阶段 X 开始前 3 天提醒
+  var SHOPPING_LIST = {
+    1: {
+      name: '阶段一启动',
+      items: [
+        'CeraVe 舒缓净颜泡沫洁面（绿色 Foaming，236ml，约 79 元）',
+        'CeraVe PM 乳液（约 120 元，早晚通用）',
+        '安热沙智感倍护防晒乳液 GB（已有，无需购买）',
+        'The Ordinary 2% 水杨酸（约 60 元，Week 1-2 周二/周五用）'
+      ]
+    },
+    2: {
+      name: '阶段二启动',
+      items: [
+        '依竹壬二酸乳膏 15%（药用级 OTC，约 60 元，药店或京东健康可买）'
+      ]
+    },
+    3: {
+      name: '阶段三启动',
+      items: [
+        '达芙文凝胶 0.1%（阿达帕林，高德美原研，约 50 元，深圳连锁药房或京东健康线上问诊开方）',
+        '班赛凝胶 2.5%（微囊化过氧化苯甲酰，约 30 元，点涂大痘用）'
+      ]
+    }
+  };
+
+  function getStartDate() {
+    var s = localStorage.getItem(START_KEY);
+    if (!s) {
+      var today = new Date();
+      today.setHours(0,0,0,0);
+      s = today.toISOString();
+      localStorage.setItem(START_KEY, s);
+    }
+    return new Date(s);
+  }
+
+  function getData() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+    catch(e) { return {}; }
+  }
+
+  function saveData(d) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+  }
+
+  function dayKey(date) {
+    var y = date.getFullYear();
+    var m = String(date.getMonth()+1).padStart(2,'0');
+    var d = String(date.getDate()).padStart(2,'0');
+    return y + '-' + m + '-' + d;
+  }
+
+  function getDayNumber() {
+    var start = getStartDate();
+    var today = new Date();
+    today.setHours(0,0,0,0);
+    var diff = Math.floor((today - start) / 86400000);
+    return diff + 1;
+  }
+
+  function getWeek(day) {
+    return Math.max(1, Math.min(12, Math.ceil(day / 7)));
+  }
+
+  function getPhase(week) {
+    if (week <= 2) return 1;
+    if (week <= 6) return 2;
+    return 3;
+  }
+
+  function getPhaseTitle(phase) {
+    return ['', '阶段一·建立基础', '阶段二·壬二酸期', '阶段三·阿达帕林期'][phase];
+  }
+
+  function getMorningRoutine() {
+    return '清水拍洗 → CeraVe PM 乳液 → 防晒（一元硬币大小，量足够覆盖到耳后/颈侧）';
+  }
+
+  function getEveningRoutine(phase, day) {
+    var date = new Date();
+    var weekday = date.getDay();
+    if (phase === 1) {
+      if (weekday === 2 || weekday === 5) {
+        return '【今晚清场日】CeraVe Foaming 洁面 → 化妆棉蘸 2% 水杨酸轻擦全脸（避开眼周，不洗）→ 等 10 分钟 → CeraVe PM';
+      }
+      return 'CeraVe Foaming 洁面 → CeraVe PM 乳液';
+    }
+    if (phase === 2) {
+      return 'CeraVe Foaming 洁面 → 依竹壬二酸 15% 全脸薄涂 → CeraVe PM';
+    }
+    // 阶段三：单数日阿达帕林，双数日壬二酸
+    var isOdd = day % 2 === 1;
+    if (isOdd) {
+      return '【阿达帕林日】CeraVe Foaming 洁面 → 皮肤完全擦干等 15-20 分钟（必须干）→ 阿达帕林豌豆粒大小薄涂（避开眼周/嘴角/鼻翼凹陷）→ 等 5 分钟 → CeraVe PM';
+    }
+    return '【壬二酸日】CeraVe Foaming 洁面 → 依竹壬二酸 15% → CeraVe PM';
+  }
+
+  function getChecklistItems() {
+    return [
+      { key: 'sunscreen', label: '今天涂了防晒' },
+      { key: 'evening', label: '今晚护肤步骤完成' },
+      { key: 'no_squeeze', label: '今天没有挤痘' },
+      { key: 'diet', label: '今天没喝甜饮 / 没吃奶制品' }
+    ];
+  }
+
+  function getSleepGoal(phase) {
+    return ['', '目标 24:30 前', '目标 24:00 前', '目标 23:30 前'][phase];
+  }
+
+  function getReminder(day, week) {
+    if (day === 1) return '今天是 Day 1。坚持 84 天，皮肤会回馈你。';
+    if (day === 14) return 'Week 2 结束。明天进入壬二酸阶段。';
+    if (day === 28) return 'Week 4 节点：今晚拍对比照（窗边自然光，正面+左右侧脸）。';
+    if (day === 42) return 'Week 6 结束。明天起加入阿达帕林。';
+    if (day === 49) return 'Week 7 阿达帕林爬坡：本周每周 2 次。';
+    if (day === 56) return 'Week 8 节点：拍对比照。爆痘期可能开始，挺住。';
+    if (day === 70) return 'Week 10：爆痘期通常在 Week 8-10 达峰，不要停药。';
+    if (day === 84) return 'Week 12 完成！今天拍最后一组对比照，做整体复盘。';
+    if (week >= 8 && week <= 10) return '爆痘期可能正在发生——不停药、不换产品、不挤。';
+    return null;
+  }
+
+  // 备货提醒：在阶段切换前 3 天提醒
+  function getShoppingReminder(day) {
+    // Day 1 (Week 1 开始) 提醒备阶段一产品（实际上已经开始，但仍显示一次）
+    if (day >= 1 && day <= 3) return SHOPPING_LIST[1];
+    // Day 12-14 (Week 2 末) 提醒备阶段二产品（Week 3 开始）
+    if (day >= 12 && day <= 14) return SHOPPING_LIST[2];
+    // Day 40-42 (Week 6 末) 提醒备阶段三产品（Week 7 开始）
+    if (day >= 40 && day <= 42) return SHOPPING_LIST[3];
+    return null;
+  }
+
+  function render() {
+    var day = getDayNumber();
+    if (day < 1) day = 1;
+    var displayDay = Math.min(84, day);
+    var week = getWeek(displayDay);
+    var phase = getPhase(week);
+    var todayKey = dayKey(new Date());
+    var data = getData();
+    var todayData = data[todayKey] || { checks: {}, sleep: null, notes: '' };
+
+    document.getElementById('phase-title').textContent = getPhaseTitle(phase);
+    document.getElementById('day-label').textContent = '第 ' + displayDay + ' 天';
+    document.getElementById('week-label').textContent = 'Week ' + week;
+    document.getElementById('sleep-goal').textContent = getSleepGoal(phase);
+
+    var pct = Math.round((displayDay / 84) * 100);
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('progress-text').textContent = displayDay + ' / 84 天';
+
+    document.getElementById('morning-routine').textContent = getMorningRoutine();
+    document.getElementById('evening-routine').textContent = getEveningRoutine(phase, displayDay);
+
+    // 备货提醒
+    var shopping = getShoppingReminder(day);
+    var shoppingBanner = document.getElementById('shopping-banner');
+    if (shopping) {
+      var html = '<strong>🛒 ' + shopping.name + ' · 备货清单</strong><ul>';
+      shopping.items.forEach(function(item) {
+        html += '<li>' + item + '</li>';
+      });
+      html += '</ul>';
+      shoppingBanner.innerHTML = html;
+      shoppingBanner.style.display = 'block';
+    } else {
+      shoppingBanner.style.display = 'none';
+    }
+
+    // 阶段提醒
+    var reminderText = getReminder(displayDay, week);
+    var reminderEl = document.getElementById('reminder');
+    if (reminderText) {
+      reminderEl.style.display = 'block';
+      reminderEl.textContent = '💡 ' + reminderText;
+    } else {
+      reminderEl.style.display = 'none';
+    }
+
+    // 打卡项
+    var items = getChecklistItems();
+    var checklistHtml = items.map(function(item) {
+      var checked = todayData.checks && todayData.checks[item.key];
+      return '<label class="checklist-item' + (checked ? ' checked' : '') + '">' +
+        '<input type="checkbox" data-key="' + item.key + '"' + (checked ? ' checked' : '') + '>' +
+        '<span>' + item.label + '</span>' +
+      '</label>';
+    }).join('');
+    document.getElementById('checklist').innerHTML = checklistHtml;
+
+    // 睡眠按钮
+    var sleepOptions = ['22:30', '23:00', '23:30', '24:00', '24:30', '01:00', '01:30+'];
+    var sleepHtml = sleepOptions.map(function(t) {
+      var selected = todayData.sleep === t;
+      return '<button class="sleep-btn' + (selected ? ' active' : '') + '" data-sleep="' + t + '">' + t + '</button>';
+    }).join('');
+    document.getElementById('sleep-buttons').innerHTML = sleepHtml;
+
+    document.getElementById('notes').value = todayData.notes || '';
+
+    // 连续打卡
+    var streakCount = 0;
+    var checkDate = new Date();
+    checkDate.setHours(0,0,0,0);
+    while (true) {
+      var k = dayKey(checkDate);
+      var dd = data[k];
+      if (!dd) break;
+      var anyCheck = dd.checks && Object.values(dd.checks).some(function(v) { return v; });
+      if (!anyCheck) break;
+      streakCount++;
+      checkDate.setDate(checkDate.getDate() - 1);
+    }
+    document.getElementById('streak').textContent = streakCount;
+
+    // 完成率
+    var totalDays = displayDay;
+    var completedDays = 0;
+    var d = new Date(getStartDate());
+    for (var i = 0; i < totalDays; i++) {
+      var k2 = dayKey(d);
+      var dd2 = data[k2];
+      if (dd2 && dd2.checks) {
+        var count = Object.values(dd2.checks).filter(function(v) { return v; }).length;
+        if (count >= 3) completedDays++;
+      }
+      d.setDate(d.getDate() + 1);
+    }
+    var rate = totalDays > 0 ? Math.round((completedDays / totalDays) * 100) : 0;
+    document.getElementById('rate').textContent = rate;
+  }
+
+  // 事件绑定
+  document.addEventListener('change', function(e) {
+    if (e.target.matches('input[type="checkbox"][data-key]')) {
+      var key = e.target.dataset.key;
+      var todayKey = dayKey(new Date());
+      var data = getData();
+      if (!data[todayKey]) data[todayKey] = { checks: {}, sleep: null, notes: '' };
+      data[todayKey].checks[key] = e.target.checked;
+      saveData(data);
+      render();
+    }
+  });
+
+  document.addEventListener('click', function(e) {
+    if (e.target.matches('button[data-sleep]')) {
+      var t = e.target.dataset.sleep;
+      var todayKey = dayKey(new Date());
+      var data = getData();
+      if (!data[todayKey]) data[todayKey] = { checks: {}, sleep: null, notes: '' };
+      data[todayKey].sleep = data[todayKey].sleep === t ? null : t;
+      saveData(data);
+      render();
+    }
+  });
+
+  document.getElementById('notes').addEventListener('input', function(e) {
+    var todayKey = dayKey(new Date());
+    var data = getData();
+    if (!data[todayKey]) data[todayKey] = { checks: {}, sleep: null, notes: '' };
+    data[todayKey].notes = e.target.value;
+    saveData(data);
+  });
+
+  function openModal(title, content) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-content').innerHTML = content;
+    document.getElementById('modal').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('show');
+  }
+
+  document.getElementById('btn-history').addEventListener('click', function() {
+    var data = getData();
+    var keys = Object.keys(data).sort().reverse();
+    if (keys.length === 0) {
+      openModal('历史记录', '<p style="font-size: 13px; color: var(--text-secondary); padding: 20px 0; text-align: center;">还没有打卡记录</p>');
+      return;
+    }
+    var html = '';
+    keys.forEach(function(k) {
+      var dd = data[k];
+      var checkCount = dd.checks ? Object.values(dd.checks).filter(function(v) { return v; }).length : 0;
+      var sleepText = dd.sleep ? ' · 睡眠 ' + dd.sleep : '';
+      html += '<div class="history-item">' +
+        '<p class="history-date">' + k + '</p>' +
+        '<p class="history-meta">完成 ' + checkCount + '/4 项' + sleepText + '</p>' +
+        (dd.notes ? '<p class="history-note">' + dd.notes + '</p>' : '') +
+      '</div>';
+    });
+    openModal('历史记录', html);
+  });
+
+  document.getElementById('btn-plan').addEventListener('click', function() {
+    var html = '<div style="font-size: 14px; line-height: 1.7;">' +
+      '<p style="font-weight: 600; margin: 0 0 6px;">阶段一 · Week 1-2</p>' +
+      '<p style="margin: 0 0 14px; color: var(--text-secondary);">建立基础：洁面 + 保湿 + 防晒。每周二/五晚加水杨酸清场。<br>睡眠目标：24:30 前。</p>' +
+
+      '<p style="font-weight: 600; margin: 0 0 6px;">阶段二 · Week 3-6</p>' +
+      '<p style="margin: 0 0 14px; color: var(--text-secondary);">引入壬二酸：每晚使用。停用水杨酸。<br>睡眠目标：24:00 前。</p>' +
+
+      '<p style="font-weight: 600; margin: 0 0 6px;">阶段三 · Week 7-12</p>' +
+      '<p style="margin: 0 0 14px; color: var(--text-secondary);">加入阿达帕林：单数日阿达帕林，双数日壬二酸。<br>Week 7 每周 2 次起，Week 9 后隔天稳定。<br>睡眠目标：23:30 前。<br>⚠️ Week 8-10 爆痘期：不停药、不换产品、不挤。</p>' +
+
+      '<p style="font-weight: 600; margin: 0 0 6px;">关键避坑</p>' +
+      '<p style="margin: 0 0 14px; color: var(--text-secondary);">• 阿达帕林必须涂在完全干燥的皮肤上<br>• 阿达帕林和班赛不能同晚同区域<br>• 防晒量要足（一元硬币大小）<br>• 户外每 2-3 小时补涂防晒<br>• 不要挤痘——PIE 要 3-6 个月才褪</p>' +
+
+      '<p style="font-weight: 600; margin: 0 0 6px;">P0 三件事（零成本最大杠杆）</p>' +
+      '<p style="margin: 0; color: var(--text-secondary);">1. 24 点前睡<br>2. 每天足量防晒<br>3. 低 GI 饮食 + 减奶制品</p>' +
+    '</div>';
+    openModal('完整方案', html);
+  });
+
+  document.getElementById('btn-shopping').addEventListener('click', function() {
+    var html = '<div style="font-size: 14px; line-height: 1.7;">';
+    Object.keys(SHOPPING_LIST).forEach(function(k) {
+      var s = SHOPPING_LIST[k];
+      html += '<p style="font-weight: 600; margin: 0 0 6px;">' + s.name + '</p><ul style="margin: 0 0 14px; padding-left: 20px; color: var(--text-secondary);">';
+      s.items.forEach(function(item) {
+        html += '<li style="margin: 4px 0;">' + item + '</li>';
+      });
+      html += '</ul>';
+    });
+    html += '<p style="font-size: 12px; color: var(--text-tertiary); margin: 8px 0 0;">应用会在每阶段开始前 3 天自动在首页提醒备货。</p>';
+    html += '</div>';
+    openModal('完整备货清单', html);
+  });
+
+  document.getElementById('btn-settings').addEventListener('click', function() {
+    var startDate = getStartDate();
+    var html = '<div style="font-size: 14px;">' +
+      '<p style="margin: 0 0 6px;"><strong>开始日期：</strong>' + dayKey(startDate) + '</p>' +
+      '<p style="margin: 0 0 16px; font-size: 12px; color: var(--text-secondary);">数据保存在浏览器本地，不会上传任何服务器。</p>' +
+      '<div style="display: flex; flex-direction: column; gap: 8px;">' +
+        '<button class="btn" id="btn-export">📤 导出全部数据</button>' +
+        '<button class="btn" id="btn-set-start">📅 修改开始日期</button>' +
+        '<button class="btn btn-danger" id="btn-reset">🗑 重置所有数据</button>' +
+      '</div>' +
+    '</div>';
+    openModal('设置', html);
+
+    setTimeout(function() {
+      var resetBtn = document.getElementById('btn-reset');
+      if (resetBtn) {
+        resetBtn.onclick = function() {
+          if (confirm('确认清空所有数据并从 Day 1 重新开始？')) {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(START_KEY);
+            closeModal();
+            render();
+          }
+        };
+      }
+      var exportBtn = document.getElementById('btn-export');
+      if (exportBtn) {
+        exportBtn.onclick = function() {
+          var text = JSON.stringify({ start: getStartDate().toISOString(), data: getData() }, null, 2);
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(function() {
+              alert('已复制到剪贴板');
+            }).catch(function() {
+              prompt('请手动复制以下内容保存', text);
+            });
+          } else {
+            prompt('请手动复制以下内容保存', text);
+          }
+        };
+      }
+      var setStartBtn = document.getElementById('btn-set-start');
+      if (setStartBtn) {
+        setStartBtn.onclick = function() {
+          var current = dayKey(getStartDate());
+          var input = prompt('输入新的开始日期（格式 YYYY-MM-DD）', current);
+          if (input && /^\d{4}-\d{2}-\d{2}$/.test(input)) {
+            var d = new Date(input + 'T00:00:00');
+            if (!isNaN(d.getTime())) {
+              localStorage.setItem(START_KEY, d.toISOString());
+              closeModal();
+              render();
+            } else {
+              alert('日期格式不正确');
+            }
+          }
+        };
+      }
+    }, 50);
+  });
+
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // 检测是否非 standalone 模式（即没有添加到主屏幕），iPhone Safari 显示安装提示
+  if (window.navigator.userAgent.match(/iPhone|iPad|iPod/i) && !window.navigator.standalone) {
+    document.getElementById('install-hint').style.display = 'block';
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
